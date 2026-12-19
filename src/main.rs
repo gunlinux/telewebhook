@@ -1,19 +1,13 @@
 use axum::{Router, extract::State, response::Json, routing::post};
 use reqwest::StatusCode;
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 
-//const TELEGRAM_API_BASE: &'static str = "https://api.telegram.org/bot";
 const TELEGRAM_API_BASE: &str = "https://api.telegram.org/bot";
 
-#[derive(Serialize, Deserialize, Debug)]
+#[derive(Deserialize, Debug)]
 struct Payload {
-    rule: String,
     project_id: i64,
-    issue_id: i64,
-    event_id: i64,
-    level: Option<String>,
     title: Option<String>,
-    timestamp: Option<serde_json::Value>,
     message: Option<String>,
     environment: Option<String>,
 }
@@ -26,23 +20,6 @@ struct AppState {
     telegram_api_base: String,
 }
 
-/*
-async fn send_message(message) {
-    /*
-    response = requests.post(
-        url='https://api.telegram.org/bot{0}/{1}'.format(token, method),
-        data={'chat_id': 12345, 'text': 'hello friend'}
-    ).json()
-    */
-
-    let body = reqwest::post("https://www.rust-lang.org")
-        .await?
-        .text()
-        .await?;
-    }
-}
-*/
-
 fn prepare_data(payload: Payload) -> String {
     format!(
         "we got event here: project_id: {} {} {} on {}",
@@ -54,9 +31,7 @@ fn prepare_data(payload: Payload) -> String {
 }
 
 async fn post_webhook(State(state): State<AppState>, Json(payload): Json<Payload>) -> StatusCode {
-    // <serde_json::Value>)  {
     let message = prepare_data(payload);
-    // ok
     let client = state.http_client;
     let token = state.telegram_bot_token;
     let chat_id = state.telegram_chat_id;
@@ -127,13 +102,8 @@ mod tests {
 
     fn payload(title: Option<&str>, message: Option<&str>, environment: Option<&str>) -> Payload {
         Payload {
-            rule: "TEST_RULE".into(),
             project_id: 10,
-            issue_id: 1,
-            event_id: 2,
-            level: Some("WARNING".into()),
             title: title.map(Into::into),
-            timestamp: None,
             message: message.map(Into::into),
             environment: environment.map(Into::into),
         }
@@ -189,10 +159,7 @@ mod tests {
         let response = reqwest::Client::new()
             .post(format!("http://{addr}/webhook"))
             .json(&serde_json::json!({
-                "rule": "TEST_RULE",
                 "project_id": 10,
-                "issue_id": 1,
-                "event_id": 2,
                 "title": "TITLE",
                 "message": "BODY",
                 "environment": "PROD"
@@ -224,7 +191,7 @@ mod tests {
 
         let response = reqwest::Client::new()
             .post(format!("http://{addr}/webhook"))
-            .json(&serde_json::json!({"rule": "TEST_RULE"}))
+            .json(&serde_json::json!({"title": "TITLE"}))
             .send()
             .await
             .unwrap();
