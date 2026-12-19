@@ -1,8 +1,6 @@
 use axum::{Router, extract::State, response::Json, routing::post};
 use reqwest::StatusCode;
 use serde::{Deserialize, Serialize};
-use serde_json;
-use tracing;
 
 //const TELEGRAM_API_BASE: &'static str = "https://api.telegram.org/bot";
 const TELEGRAM_API_BASE: &str = "https://api.telegram.org/bot";
