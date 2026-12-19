@@ -1,0 +1,24 @@
+[Unit]
+Description=telewebhook
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+User=loki
+Group=loki
+
+# `-` prefix: tolerated failure (container not running yet on first start).
+ExecStartPre=-/usr/bin/docker rm -f telewebhook
+ExecStartPre=/usr/bin/docker pull gunlinuxloki/telewebhook:@IMAGE_TAG@
+ExecStart=/usr/bin/docker run --rm --name telewebhook \
+  -p 127.0.0.1:6022:3000 \
+  --env-file /home/loki/telewebhook/.env \
+  gunlinuxloki/telewebhook:@IMAGE_TAG@
+ExecStop=/usr/bin/docker stop telewebhook
+Restart=on-failure
+RestartSec=3
+SyslogIdentifier=telewebhook
+
+[Install]
+WantedBy=multi-user.target
